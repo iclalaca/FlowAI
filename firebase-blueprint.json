@@ -1,0 +1,225 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated reader profile stored strictly under the owner path.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 200
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "email", "createdAt", "updatedAt"]
+    },
+    "CustomArticle": {
+      "title": "CustomArticle",
+      "description": "User-added English AI article stored in their personal reading library.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "readingTime": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Mimari", "Ajanlar", "Modeller", "Sistemler"]
+        },
+        "publishedDate": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 30
+        },
+        "accentTone": {
+          "type": "string",
+          "enum": ["lilac", "blue"]
+        },
+        "paragraphs": {
+          "type": "array"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "title",
+        "summary",
+        "source",
+        "readingTime",
+        "category",
+        "publishedDate",
+        "accentTone",
+        "paragraphs",
+        "createdAt"
+      ]
+    },
+    "ReadArticleProgress": {
+      "title": "ReadArticleProgress",
+      "description": "Tracks which articles a user has marked as read.",
+      "type": "object",
+      "properties": {
+        "articleId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "readAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["articleId", "userId", "readAt"]
+    },
+    "SavedVocabularyItem": {
+      "title": "SavedVocabularyItem",
+      "description": "Contextual English-Turkish vocabulary entry saved by the reader.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "word": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "translation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "partOfSpeech": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "contextualMeaning": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "exampleNote": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "articleId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "articleTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "sentence": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "savedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "word",
+        "translation",
+        "partOfSpeech",
+        "contextualMeaning",
+        "exampleNote",
+        "articleId",
+        "articleTitle",
+        "sentence",
+        "savedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile document accessible only to the owning authenticated user."
+    },
+    "/users/{userId}/customArticles/{articleId}": {
+      "schema": { "$ref": "#/entities/CustomArticle" },
+      "description": "User-submitted English AI articles owned by userId."
+    },
+    "/users/{userId}/readArticles/{articleId}": {
+      "schema": { "$ref": "#/entities/ReadArticleProgress" },
+      "description": "Read-completion markers for articles read by userId."
+    },
+    "/users/{userId}/vocabulary/{wordId}": {
+      "schema": { "$ref": "#/entities/SavedVocabularyItem" },
+      "description": "Contextual vocabulary entries saved by userId."
+    }
+  }
+}

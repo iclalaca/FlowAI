@@ -1,0 +1,159 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'email', 'createdAt', 'updatedAt'])
+        && data.uid is string && data.uid == userId && data.uid == request.auth.uid
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 200
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCustomArticle(data, userId, articleId) {
+      return data.keys().hasAll([
+          'id', 'userId', 'title', 'summary', 'source',
+          'readingTime', 'category', 'publishedDate', 'accentTone',
+          'paragraphs', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'userId', 'title', 'summary', 'source',
+          'readingTime', 'category', 'publishedDate', 'accentTone',
+          'paragraphs', 'createdAt'
+        ])
+        && data.id is string && data.id == articleId && isValidId(data.id)
+        && data.userId is string && data.userId == userId && data.userId == request.auth.uid
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 200
+        && data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 400
+        && data.source is string && data.source.size() >= 1 && data.source.size() <= 100
+        && data.readingTime is string && data.readingTime.size() >= 1 && data.readingTime.size() <= 40
+        && data.category is string && data.category in ['Mimari', 'Ajanlar', 'Modeller', 'Sistemler']
+        && data.publishedDate is string && data.publishedDate.size() >= 1 && data.publishedDate.size() <= 30
+        && data.accentTone is string && data.accentTone in ['lilac', 'blue']
+        && data.paragraphs is list && data.paragraphs.size() >= 1 && data.paragraphs.size() <= 50
+        && data.paragraphs[0] is string && data.paragraphs[0].size() >= 1 && data.paragraphs[0].size() <= 5000
+        && data.createdAt is timestamp;
+    }
+
+    function isValidReadProgress(data, userId, articleId) {
+      return data.keys().hasAll(['articleId', 'userId', 'readAt'])
+        && data.keys().hasOnly(['articleId', 'userId', 'readAt'])
+        && data.articleId is string && data.articleId == articleId && isValidId(data.articleId)
+        && data.userId is string && data.userId == userId && data.userId == request.auth.uid
+        && data.readAt is timestamp;
+    }
+
+    function isValidVocabularyItem(data, userId, wordId) {
+      return data.keys().hasAll([
+          'id', 'userId', 'word', 'translation', 'partOfSpeech',
+          'contextualMeaning', 'exampleNote', 'articleId', 'articleTitle',
+          'sentence', 'savedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'userId', 'word', 'translation', 'partOfSpeech',
+          'contextualMeaning', 'exampleNote', 'articleId', 'articleTitle',
+          'sentence', 'savedAt'
+        ])
+        && data.id is string && data.id == wordId && isValidId(data.id)
+        && data.userId is string && data.userId == userId && data.userId == request.auth.uid
+        && data.word is string && data.word.size() >= 1 && data.word.size() <= 80
+        && data.translation is string && data.translation.size() >= 1 && data.translation.size() <= 120
+        && data.partOfSpeech is string && data.partOfSpeech.size() >= 1 && data.partOfSpeech.size() <= 80
+        && data.contextualMeaning is string && data.contextualMeaning.size() >= 1 && data.contextualMeaning.size() <= 500
+        && data.exampleNote is string && data.exampleNote.size() <= 400
+        && data.articleId is string && isValidId(data.articleId)
+        && data.articleTitle is string && data.articleTitle.size() >= 1 && data.articleTitle.size() <= 200
+        && data.sentence is string && data.sentence.size() <= 600
+        && data.savedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'updatedAt']);
+      allow delete: if isVerifiedUser() && isValidId(userId) && isOwner(userId);
+
+      match /customArticles/{articleId} {
+        allow get: if isValidId(userId) && isValidId(articleId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && existing().userId == request.auth.uid;
+        allow create: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(articleId)
+          && isOwner(userId)
+          && isValidCustomArticle(incoming(), userId, articleId)
+          && incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if isVerifiedUser() && isValidId(userId) && isValidId(articleId) && isOwner(userId);
+      }
+
+      match /readArticles/{articleId} {
+        allow get: if isValidId(userId) && isValidId(articleId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && existing().userId == request.auth.uid;
+        allow create: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(articleId)
+          && isOwner(userId)
+          && isValidReadProgress(incoming(), userId, articleId)
+          && incoming().readAt == request.time;
+        allow update: if false;
+        allow delete: if isVerifiedUser() && isValidId(userId) && isValidId(articleId) && isOwner(userId);
+      }
+
+      match /vocabulary/{wordId} {
+        allow get: if isValidId(userId) && isValidId(wordId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && existing().userId == request.auth.uid;
+        allow create: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(wordId)
+          && isOwner(userId)
+          && isValidVocabularyItem(incoming(), userId, wordId)
+          && incoming().savedAt == request.time;
+        allow update: if false;
+        allow delete: if isVerifiedUser() && isValidId(userId) && isValidId(wordId) && isOwner(userId);
+      }
+    }
+  }
+}
