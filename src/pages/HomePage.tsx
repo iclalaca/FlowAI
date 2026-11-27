@@ -46,7 +46,7 @@ export function HomePage() {
             Odaklanmış AI ve Teknoloji Okuyucusu
           </p>
           <h1 className="mb-4 max-w-xl text-balance text-3xl font-bold leading-tight tracking-tight text-flow-text-dark sm:text-4xl lg:text-[2.65rem]">
-            İngilizce yapay zekâ güncellemelerini akışı bozmadan okuyun.
+            İngilizce yapay zeka güncellemelerini akışı bozmadan okuyun.
           </h1>
           <p className="mb-7 max-w-lg text-base leading-relaxed text-flow-text-light">
             Sözlük sekmeleri arasında kaybolmayın. Dikkat dağıtmayan okuma
@@ -168,7 +168,7 @@ export function HomePage() {
             Kesintisiz Okuma Akışı Nasıl Çalışır
           </h2>
           <p className="mt-1.5 text-sm leading-relaxed text-flow-text-light">
-            Yabancı kaynaklı yapay zekâ literatürünü kendi okuma hızınızda
+            Yabancı kaynaklı yapay zeka literatürünü kendi okuma hızınızda
             kavramanız için tasarlanmış üç yalın adım.
           </p>
         </div>
@@ -207,7 +207,7 @@ export function HomePage() {
       </section>
 
       <footer className="mt-16 flex flex-col items-start justify-between gap-4 border-t border-flow-lilac/50 pt-8 text-xs text-flow-text-light sm:flex-row sm:items-center">
-        <span>FlowAI · Yapay zekâ literatürü için odaklanmış okuma platformu</span>
+        <span>FlowAI · Yapay zeka literatürü için odaklanmış okuma platformu</span>
         <div className="flex items-center gap-6">
           <Link to="/" className="hover:text-flow-text-dark">
             Makaleler

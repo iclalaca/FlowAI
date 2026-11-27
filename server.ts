@@ -96,7 +96,7 @@ async function startServer() {
               },
               partOfSpeech: {
                 type: Type.STRING,
-                description: "Short grammatical or domain label in Turkish (e.g. İsim · Yapay Zekâ, Fiil).",
+                description: "Short grammatical or domain label in Turkish (e.g. İsim · Yapay Zeka, Fiil).",
               },
               contextualMeaning: {
                 type: Type.STRING,

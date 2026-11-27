@@ -21,7 +21,7 @@ export function VocabularyPage() {
               Kelime Defterim
             </h1>
             <p className="mt-2 text-sm leading-relaxed text-flow-text-light">
-              Okuma sırasında çift tıklayarak kaydettiğiniz İngilizce yapay zekâ
+              Okuma sırasında çift tıklayarak kaydettiğiniz İngilizce yapay zeka
               terimleri ve bağlamsal Türkçe karşılıkları.
             </p>
           </div>
