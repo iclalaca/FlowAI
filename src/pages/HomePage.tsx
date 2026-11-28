@@ -208,14 +208,7 @@ export function HomePage() {
 
       <footer className="mt-16 flex flex-col items-start justify-between gap-4 border-t border-flow-lilac/50 pt-8 text-xs text-flow-text-light sm:flex-row sm:items-center">
         <span>FlowAI · Yapay zeka literatürü için odaklanmış okuma platformu</span>
-        <div className="flex items-center gap-6">
-          <Link to="/" className="hover:text-flow-text-dark">
-            Makaleler
-          </Link>
-          <Link to="/vocabulary" className="hover:text-flow-text-dark">
-            Kelime Defterim
-          </Link>
-        </div>
+        <span>İclal Aca</span>
       </footer>
     </div>
   );
